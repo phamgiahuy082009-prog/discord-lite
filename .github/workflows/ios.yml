@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
@@ -16,7 +16,13 @@ jobs:
           targets: aarch64-apple-ios
 
       - name: Build Rust staticlib for iOS
-        run: cargo build --release --target aarch64-apple-ios --manifest-path ios-native/RustCore/Cargo.toml
+        run: |
+          export SDKROOT=$(xcrun --sdk iphoneos --show-sdk-path)
+          export CC_aarch64_apple_ios=$(xcrun --sdk iphoneos -f clang)
+          export CXX_aarch64_apple_ios=$(xcrun --sdk iphoneos -f clang++)
+          export AR_aarch64_apple_ios=$(xcrun --sdk iphoneos -f ar)
+          export CFLAGS_aarch64_apple_ios="-isysroot $SDKROOT -arch arm64"
+          cargo build --release --target aarch64-apple-ios --manifest-path ios-native/RustCore/Cargo.toml
 
       - name: Install XcodeGen
         run: brew install xcodegen
