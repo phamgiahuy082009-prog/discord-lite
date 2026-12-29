@@ -1,6 +1,7 @@
 ﻿#import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import <Metal/Metal.h>
+#include <stdlib.h>
 
 extern void rust_ios_start(void *layer, float w, float h, float scale);
 extern void rust_ios_resize(float w, float h, float scale);
@@ -40,15 +41,35 @@ void ios_read_clipboard(int req_id) {
     });
 }
 
+void ios_save_token(const char *token) {
+    if (!token) return;
+    NSString *s = [NSString stringWithUTF8String:token];
+    [[NSUserDefaults standardUserDefaults] setObject:s forKey:@"dl_user_token"];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+}
+
+char *ios_load_token(void) {
+    NSString *s = [[NSUserDefaults standardUserDefaults] stringForKey:@"dl_user_token"];
+    if (!s || s.length == 0) return NULL;
+    return strdup([s UTF8String]);
+}
+
+void ios_clear_token(void) {
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"dl_user_token"];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+}
+
+void ios_free_cstr(char *p) {
+    if (p) free(p);
+}
+
 @interface MetalView : UIView
 @property (nonatomic, strong) CADisplayLink *link;
 @property (nonatomic, assign) BOOL started;
 @end
 
 @implementation MetalView
-
 + (Class)layerClass { return [CAMetalLayer class]; }
-
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (self) {
@@ -60,7 +81,6 @@ void ios_read_clipboard(int req_id) {
     }
     return self;
 }
-
 - (void)didMoveToWindow {
     [super didMoveToWindow];
     if (self.window && !self.started) {
@@ -68,58 +88,39 @@ void ios_read_clipboard(int req_id) {
         self.contentScaleFactor = UIScreen.mainScreen.scale;
         CAMetalLayer *layer = (CAMetalLayer *)self.layer;
         layer.contentsScale = self.contentScaleFactor;
-        layer.drawableSize = CGSizeMake(self.bounds.size.width * self.contentScaleFactor,
-                                        self.bounds.size.height * self.contentScaleFactor);
+        layer.drawableSize = CGSizeMake(self.bounds.size.width * self.contentScaleFactor, self.bounds.size.height * self.contentScaleFactor);
         rust_ios_start((__bridge void *)layer, self.bounds.size.width, self.bounds.size.height, self.contentScaleFactor);
         self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
         [self.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     }
 }
-
 - (void)layoutSubviews {
     [super layoutSubviews];
     self.contentScaleFactor = UIScreen.mainScreen.scale;
     CAMetalLayer *layer = (CAMetalLayer *)self.layer;
     layer.contentsScale = self.contentScaleFactor;
-    layer.drawableSize = CGSizeMake(self.bounds.size.width * self.contentScaleFactor,
-                                    self.bounds.size.height * self.contentScaleFactor);
+    layer.drawableSize = CGSizeMake(self.bounds.size.width * self.contentScaleFactor, self.bounds.size.height * self.contentScaleFactor);
     rust_ios_resize(self.bounds.size.width, self.bounds.size.height, self.contentScaleFactor);
 }
-
 - (void)tick { rust_ios_frame(); }
-
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    UITouch *t = touches.anyObject;
-    CGPoint p = [t locationInView:self];
-    rust_ios_touch(0, p.x, p.y);
+    UITouch *t = touches.anyObject; CGPoint p = [t locationInView:self]; rust_ios_touch(0, p.x, p.y);
 }
-
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    UITouch *t = touches.anyObject;
-    CGPoint p = [t locationInView:self];
-    rust_ios_touch(1, p.x, p.y);
+    UITouch *t = touches.anyObject; CGPoint p = [t locationInView:self]; rust_ios_touch(1, p.x, p.y);
 }
-
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    UITouch *t = touches.anyObject;
-    CGPoint p = [t locationInView:self];
-    rust_ios_touch(2, p.x, p.y);
+    UITouch *t = touches.anyObject; CGPoint p = [t locationInView:self]; rust_ios_touch(2, p.x, p.y);
 }
-
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    UITouch *t = touches.anyObject;
-    CGPoint p = [t locationInView:self];
-    rust_ios_touch(2, p.x, p.y);
+    UITouch *t = touches.anyObject; CGPoint p = [t locationInView:self]; rust_ios_touch(2, p.x, p.y);
 }
-
 @end
 
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @end
-
 @implementation AppDelegate
-
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     UIViewController *vc = [[UIViewController alloc] init];
@@ -130,7 +131,6 @@ void ios_read_clipboard(int req_id) {
     [self.window makeKeyAndVisible];
     return YES;
 }
-
 - (UIStatusBarStyle)preferredStatusBarStyle { return UIStatusBarStyleLightContent; }
 @end
 
