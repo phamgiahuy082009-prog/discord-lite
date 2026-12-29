@@ -942,7 +942,7 @@ pub extern "C" fn rust_ios_start(layer_ptr: *mut c_void, width: f32, height: f32
         required_features: wgpu::Features::empty(),
         required_limits: wgpu::Limits::downlevel_defaults(),
         memory_hints: wgpu::MemoryHints::Performance,
-    }, None)).expect("device");
+    }, wgpu::Trace::Off)).expect("device");
     let caps = surface.get_capabilities(&adapter);
     let format = caps.formats.iter().copied().find(|f| !f.is_srgb()).unwrap_or(caps.formats[0]);
     let config = wgpu::SurfaceConfiguration {
@@ -1031,7 +1031,8 @@ pub extern "C" fn rust_ios_frame() {
     }
 
     let screen_clone = eng.app.screen.clone();
-    let full_output = eng.ctx.run(raw, |ctx| {
+    let ctx_clone = eng.ctx.clone();
+    let full_output = ctx_clone.run(raw, |ctx| {
         match screen_clone {
             Screen::Login => eng.app.render_login(ctx),
             Screen::Mfa { ticket, instance_id } => eng.app.render_mfa(ctx, ticket, instance_id),
@@ -1073,3 +1074,4 @@ pub extern "C" fn rust_ios_frame() {
     }
     eng.ctx.request_repaint();
 }
+
