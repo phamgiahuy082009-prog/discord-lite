@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#313338" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Discord Lite</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="login-screen">
+    <h1>Discord Lite</h1>
+    <p>Nhập Bot Token để đăng nhập</p>
+    <input id="token-input" type="password" placeholder="Bot Token..." autocomplete="off" />
+    <button id="login-btn">Đăng nhập</button>
+    <div id="login-error"></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="topbar">
+      <button id="btn-guilds">☰</button>
+      <span id="title">Discord Lite</span>
+      <button id="btn-refresh">⟳</button>
+    </div>
+    <div class="layout">
+      <aside id="guilds-pane" class="pane"></aside>
+      <aside id="channels-pane" class="pane"></aside>
+      <main id="chat-pane">
+        <div id="messages"></div>
+        <div class="input-bar">
+          <input id="msg-input" placeholder="Nhắn tin..." />
+          <button id="send-btn">Gửi</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
