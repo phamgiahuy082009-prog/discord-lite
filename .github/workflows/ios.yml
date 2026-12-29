@@ -1,4 +1,4 @@
-﻿name: Build iOS IPA
+﻿name: Build iOS IPA (Pure Rust UI)
 
 on:
   push:
@@ -44,9 +44,9 @@ jobs:
         run: |
           mkdir -p out/Payload
           cp -R ios-native/build/Build/Products/Release-iphoneos/DiscordLite.app out/Payload/
-          cd out && zip -r DiscordLite.ipa Payload
+          cd out && zip -r DiscordLiteRustUI.ipa Payload
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DiscordLite-ipa
-          path: out/DiscordLite.ipa
+          name: DiscordLite-Rust-UI-IPA
+          path: out/DiscordLiteRustUI.ipa

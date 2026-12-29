@@ -8,14 +8,13 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: DiscordLiteApp
+      - path: main.m
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.phamgiahuy.discordlite
+        PRODUCT_BUNDLE_IDENTIFIER: com.phamgiahuy.discordrustlite
         INFOPLIST_FILE: Info.plist
-        SWIFT_OBJC_BRIDGING_HEADER: DiscordCoreIOS.h
         LIBRARY_SEARCH_PATHS: "$(SRCROOT)/RustCore/target/aarch64-apple-ios/release"
-        OTHER_LDFLAGS: "-ldiscord_core_ios -lc++ -framework Security"
+        OTHER_LDFLAGS: "-ldiscord_core_ios -lc++ -framework Metal -framework QuartzCore -framework UIKit -framework Foundation -framework Security"
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""

@@ -8,9 +8,17 @@ crate-type = ["staticlib"]
 name = "discord_core_ios"
 
 [dependencies]
+egui = "0.29"
+egui-wgpu = "0.29"
+pollster = "0.3"
+bytemuck = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ureq = { version = "2.10", features = ["json"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
 
 [profile.release]
 opt-level = "z"
