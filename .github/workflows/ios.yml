@@ -1,0 +1,46 @@
+﻿name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Build Rust staticlib for iOS
+        run: cargo build --release --target aarch64-apple-ios --manifest-path ios-native/RustCore/Cargo.toml
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: cd ios-native && xcodegen generate
+
+      - name: Build app (unsigned)
+        run: |
+          xcodebuild -project ios-native/DiscordLite.xcodeproj \
+            -scheme DiscordLite \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios-native/build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R ios-native/build/Build/Products/Release-iphoneos/DiscordLite.app out/Payload/
+          cd out && zip -r DiscordLite.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiscordLite-ipa
+          path: out/DiscordLite.ipa
