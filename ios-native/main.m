@@ -2,6 +2,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import <Metal/Metal.h>
 #include <stdlib.h>
+#include <string.h>
 
 extern void rust_ios_start(void *layer, float w, float h, float scale);
 extern void rust_ios_resize(float w, float h, float scale);
@@ -139,3 +140,4 @@ int main(int argc, char * argv[]) {
         return UIApplicationMain(argc, argv, nil, NSStringFromClass([AppDelegate class]));
     }
 }
+

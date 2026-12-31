@@ -956,7 +956,7 @@ pub extern "C" fn rust_ios_start(layer_ptr: *mut c_void, width: f32, height: f32
         desired_maximum_frame_latency: 2,
     };
     surface.configure(&device, &config);
-    let renderer = egui_wgpu::Renderer::new(&device, format, None, 1, false);
+    let renderer = egui_wgpu::Renderer::new(&device, format, None, 1);
     let ctx = egui::Context::default();
     ctx.set_visuals(Visuals::dark());
     ctx.set_pixels_per_point(scale);
@@ -1074,4 +1074,5 @@ pub extern "C" fn rust_ios_frame() {
     }
     eng.ctx.request_repaint();
 }
+
 
