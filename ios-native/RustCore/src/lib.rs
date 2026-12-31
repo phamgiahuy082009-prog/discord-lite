@@ -931,13 +931,13 @@ struct WgpuEngine {
 
 #[cfg(target_os = "ios")]
 fn create_surface(instance: &wgpu::Instance, layer_ptr: *mut c_void) -> wgpu::Surface<'static> {
-    let raw_window_handle = wgpu::raw_window_handle::RawWindowHandle::UiKit(
-        wgpu::raw_window_handle::UiKitWindowHandle::new(
+    let raw_window_handle = raw_window_handle::RawWindowHandle::UiKit(
+        raw_window_handle::UiKitWindowHandle::new(
             std::ptr::NonNull::new(layer_ptr).unwrap(),
         ),
     );
-    let raw_display_handle = wgpu::raw_window_handle::RawDisplayHandle::UiKit(
-        wgpu::raw_window_handle::UiKitDisplayHandle::new(),
+    let raw_display_handle = raw_window_handle::RawDisplayHandle::UiKit(
+        raw_window_handle::UiKitDisplayHandle::new(),
     );
     unsafe {
         instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
@@ -1102,3 +1102,4 @@ pub extern "C" fn rust_ios_frame() {
     }
     ctx.request_repaint();
 }
+
