@@ -439,7 +439,7 @@ impl UiApp {
                             self.use_token_fallback = true;
                         }
                     } else {
-                        let tok_preview = if self.token.is_empty() { "Bấm để nhập Token..." } else { "••••••••••••••••••••".to_string() };
+                        let tok_preview = if self.token.is_empty() { "Bấm để nhập Token...".to_string() } else { "••••••••••••••••••••".to_string() };
                         if ui.add_sized([320.0, 44.0], egui::Button::new(tok_preview).fill(Color32::from_rgb(30, 31, 34))).clicked() {
                             let title = CString::new("Nhập Discord Token").unwrap();
                             let init = CString::new(self.token.as_str()).unwrap_or_else(|_| CString::new("").unwrap());
@@ -538,7 +538,7 @@ impl UiApp {
             .frame(Frame::none().fill(Color32::from_rgb(43, 45, 49)))
             .show(ctx, |ui| {
                 let guild_name = self.guilds.iter().find(|g| Some(&g.id) == self.selected_guild.as_ref()).map(|g| g.name.clone()).unwrap_or_else(|| "Discord".into());
-                Frame::none().fill(Color32::from_rgb(43, 45, 49)).inner_margin(Margin::same(12)).show(ui, |ui| {
+                Frame::none().fill(Color32::from_rgb(43, 45, 49)).inner_margin(Margin::same(12.0)).show(ui, |ui| {
                     ui.label(RichText::new(guild_name).size(16.0).strong().color(Color32::WHITE));
                     ui.label(RichText::new("29 thành viên • Cộng đồng").size(11.0).color(Color32::from_rgb(148, 155, 164)));
                     ui.add_space(8.0);
@@ -560,7 +560,7 @@ impl UiApp {
                         let selected = self.selected_channel.as_deref() == Some(&c.id);
                         let text_color = if selected { Color32::WHITE } else { Color32::from_rgb(148, 155, 164) };
                         let bg = if selected { Color32::from_rgb(64, 66, 73) } else { Color32::TRANSPARENT };
-                        let resp = Frame::none().fill(bg).rounding(Rounding::same(4.0)).inner_margin(Margin::symmetric(8, 6)).show(ui, |ui| {
+                        let resp = Frame::none().fill(bg).rounding(Rounding::same(4.0)).inner_margin(Margin::symmetric(8.0, 6.0)).show(ui, |ui| {
                             ui.label(RichText::new(format!("{} {}", prefix, name)).color(text_color).size(14.0));
                         }).response;
                         if resp.interact(egui::Sense::click()).clicked() && is_text {
@@ -575,7 +575,7 @@ impl UiApp {
             .frame(Frame::none().fill(Color32::from_rgb(49, 51, 56)))
             .show(ctx, |ui| {
                 let title = self.channels.iter().find(|c| Some(&c.id) == self.selected_channel.as_ref()).and_then(|c| c.name.clone()).unwrap_or_else(|| "chọn kênh".into());
-                Frame::none().fill(Color32::from_rgb(49, 51, 56)).inner_margin(Margin::symmetric(12, 10)).show(ui, |ui| {
+                Frame::none().fill(Color32::from_rgb(49, 51, 56)).inner_margin(Margin::symmetric(12.0, 10.0)).show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(format!("# {}", title)).size(15.0).strong().color(Color32::WHITE));
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -611,7 +611,7 @@ impl UiApp {
                     }
                 });
 
-                Frame::none().fill(Color32::from_rgb(56, 58, 64)).rounding(Rounding::same(8.0)).inner_margin(Margin::symmetric(10, 8)).show(ui, |ui| {
+                Frame::none().fill(Color32::from_rgb(56, 58, 64)).rounding(Rounding::same(8.0)).inner_margin(Margin::symmetric(10.0, 8.0)).show(ui, |ui| {
                     ui.horizontal(|ui| {
                         let preview = if self.draft.is_empty() { "Nhắn tin...".to_string() } else { self.draft.clone() };
                         let w = (ui.available_width() - 74.0).max(60.0);
@@ -942,7 +942,7 @@ pub extern "C" fn rust_ios_start(layer_ptr: *mut c_void, width: f32, height: f32
         required_features: wgpu::Features::empty(),
         required_limits: wgpu::Limits::downlevel_defaults(),
         memory_hints: wgpu::MemoryHints::Performance,
-    }, wgpu::Trace::Off)).expect("device");
+    })).expect("device");
     let caps = surface.get_capabilities(&adapter);
     let format = caps.formats.iter().copied().find(|f| !f.is_srgb()).unwrap_or(caps.formats[0]);
     let config = wgpu::SurfaceConfiguration {
@@ -956,7 +956,7 @@ pub extern "C" fn rust_ios_start(layer_ptr: *mut c_void, width: f32, height: f32
         desired_maximum_frame_latency: 2,
     };
     surface.configure(&device, &config);
-    let renderer = egui_wgpu::Renderer::new(&device, format, None, 1);
+    let renderer = egui_wgpu::Renderer::new(&device, format, None, 1, false);
     let ctx = egui::Context::default();
     ctx.set_visuals(Visuals::dark());
     ctx.set_pixels_per_point(scale);
@@ -1074,5 +1074,6 @@ pub extern "C" fn rust_ios_frame() {
     }
     eng.ctx.request_repaint();
 }
+
 
 
