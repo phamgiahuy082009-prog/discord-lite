@@ -1,0 +1,13 @@
+C:\Users\HP\discord-lite\ios-native\RustCore\target\debug\build\yoke/bab4939275ffd62a\out\yoke-bab4939275ffd62a.d: C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\lib.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\cartable_ptr.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\either.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\kinda_sorta_dangling.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\macro_impls.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\utils.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\yoke.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\yokeable.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\zero_from.rs
+
+C:\Users\HP\discord-lite\ios-native\RustCore\target\debug\build\yoke/bab4939275ffd62a\out\libyoke-bab4939275ffd62a.rmeta: C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\lib.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\cartable_ptr.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\either.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\kinda_sorta_dangling.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\macro_impls.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\utils.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\yoke.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\yokeable.rs C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\zero_from.rs
+
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\lib.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\cartable_ptr.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\either.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\kinda_sorta_dangling.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\macro_impls.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\utils.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\yoke.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\yokeable.rs:
+C:\Users\HP\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\yoke-0.8.4\src\zero_from.rs:

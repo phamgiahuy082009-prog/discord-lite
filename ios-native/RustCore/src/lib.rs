@@ -1,4 +1,5 @@
-﻿use bytemuck::{Pod, Zeroable};
+﻿#![allow(unused_imports, dead_code)]
+
 use egui::{
     Align, Color32, FontId, Frame, Layout, Margin, Pos2, Rect, RichText, Rounding,
     ScrollArea, TextureHandle, TextureOptions, Vec2, Visuals,
@@ -65,10 +66,10 @@ struct Author {
     avatar: Option<String>,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 enum Screen {
     Login,
-    Mfa { ticket: String, instance_id: String },
+    Mfa,
     Main,
 }
 
@@ -100,6 +101,8 @@ struct UiApp {
     login_input: String,
     password_input: String,
     mfa_code: String,
+    mfa_ticket: String,
+    mfa_instance: String,
     logging_in: bool,
     status: String,
     guilds: Vec<Guild>,
@@ -126,6 +129,8 @@ impl UiApp {
             login_input: String::new(),
             password_input: String::new(),
             mfa_code: String::new(),
+            mfa_ticket: String::new(),
+            mfa_instance: String::new(),
             logging_in: false,
             status: "Nhập Email và Mật khẩu để đăng nhập".into(),
             guilds: Vec::new(),
@@ -141,7 +146,6 @@ impl UiApp {
             generation: CURRENT_GEN.load(Ordering::SeqCst),
         };
 
-        // Tự động đăng nhập lại nếu đã có phiên lưu trong máy
         let saved = unsafe {
             let ptr = ios_load_token();
             if ptr.is_null() {
@@ -174,7 +178,6 @@ impl UiApp {
         let is_bot = self.is_bot;
         let tx = self.tx.clone();
 
-        // Tải danh sách guild
         std::thread::spawn(move || {
             match api_get("/users/@me/guilds", &token, is_bot) {
                 Ok(v) => {
@@ -187,7 +190,6 @@ impl UiApp {
             }
         });
 
-        // Chạy Gateway nhận tin nhắn realtime
         let tx_gw = self.tx.clone();
         let tok_gw = self.token.clone();
         std::thread::spawn(move || {
@@ -237,11 +239,13 @@ impl UiApp {
         });
     }
 
-    fn do_mfa(&mut self, ticket: String, instance_id: String) {
+    fn do_mfa(&mut self) {
         let code = self.mfa_code.trim().to_string();
         if code.is_empty() { return; }
         self.logging_in = true;
         self.status = "Đang xác thực 2FA...".into();
+        let ticket = self.mfa_ticket.clone();
+        let instance_id = self.mfa_instance.clone();
         let tx = self.tx.clone();
         let gen = self.generation;
         std::thread::spawn(move || {
@@ -349,7 +353,9 @@ impl UiApp {
                 NetEvent::MfaNeeded { ticket, instance_id } => {
                     self.logging_in = false;
                     self.mfa_code.clear();
-                    self.screen = Screen::Mfa { ticket, instance_id };
+                    self.mfa_ticket = ticket;
+                    self.mfa_instance = instance_id;
+                    self.screen = Screen::Mfa;
                     self.status = "Nhập mã 6 số từ ứng dụng xác thực".into();
                 }
                 NetEvent::LoginErr(e) => {
@@ -470,7 +476,7 @@ impl UiApp {
             });
     }
 
-    fn render_mfa(&mut self, ctx: &egui::Context, ticket: String, instance_id: String) {
+    fn render_mfa(&mut self, ctx: &egui::Context) {
         egui::CentralPanel::default()
             .frame(Frame::none().fill(Color32::from_rgb(49, 51, 56)))
             .show(ctx, |ui| {
@@ -489,7 +495,7 @@ impl UiApp {
                     ui.add_space(12.0);
                     let btn = ui.add_sized([280.0, 44.0], egui::Button::new(RichText::new("Xác nhận").strong()).fill(Color32::from_rgb(88, 101, 242)));
                     if btn.clicked() && !self.logging_in {
-                        self.do_mfa(ticket.clone(), instance_id.clone());
+                        self.do_mfa();
                     }
                     ui.add_space(12.0);
                     ui.label(RichText::new(&self.status).color(Color32::from_rgb(242, 63, 67)));
@@ -635,7 +641,6 @@ impl UiApp {
     }
 }
 
-// ---------- Mạng: Login, MFA, REST chống 429, Gateway ----------
 enum LoginOutcome {
     Token(String),
     Mfa { ticket: String, instance_id: String },
@@ -685,14 +690,14 @@ fn api_login(login: &str, password: &str) -> Result<LoginOutcome, String> {
                 });
             }
             if v["captcha_key"].is_array() {
-                return Err("Discord yêu cầu Captcha (hCaptcha). Hãy thử lại sau hoặc dùng Token.".into());
+                return Err("Discord yêu cầu Captcha. Hãy thử lại sau hoặc dùng Token.".into());
             }
             Err(format!("Phản hồi lạ: {}", v))
         }
         Err(ureq::Error::Status(code, r)) => {
             let v: Value = r.into_json().unwrap_or_default();
             if v["captcha_key"].is_array() {
-                return Err("Discord chặn đăng nhập và yêu cầu Captcha. Hãy thử lại hoặc dùng Token.".into());
+                return Err("Discord chặn đăng nhập và yêu cầu Captcha. Hãy dùng Token.".into());
             }
             let msg = v["message"].as_str().unwrap_or("Sai email hoặc mật khẩu");
             Err(format!("Lỗi {}: {}", code, msg))
@@ -864,11 +869,11 @@ fn gateway_thread(token: String, is_bot: bool, tx: Sender<NetMsg>, gen: u64) {
                                 }
                             })
                         };
-                        let _ = out_tx.send(identify.to_string()).await;
+                        let _ = out_tx.send(identify.to_string());
                     }
                     1 => {
                         let s = *seq.lock().unwrap();
-                        let _ = out_tx.send(json!({"op":1,"d":s}).to_string()).await;
+                        let _ = out_tx.send(json!({"op":1,"d":s}).to_string());
                     }
                     0 => {
                         match v["t"].as_str().unwrap_or("") {
@@ -911,7 +916,6 @@ pub extern "C" fn rust_ios_keyboard_result(req_id: i32, text: *const c_char) {
     if let Ok(mut g) = KEYBOARD_RESULT.lock() { *g = Some((req_id, s)); }
 }
 
-// ---------- Engine wgpu + egui ----------
 struct WgpuEngine {
     surface: wgpu::Surface<'static>,
     device: wgpu::Device,
@@ -925,24 +929,49 @@ struct WgpuEngine {
     scale: f32,
 }
 
+#[cfg(target_os = "ios")]
+fn create_surface(instance: &wgpu::Instance, layer_ptr: *mut c_void) -> wgpu::Surface<'static> {
+    let raw_window_handle = wgpu::raw_window_handle::RawWindowHandle::UiKit(
+        wgpu::raw_window_handle::UiKitWindowHandle::new(
+            std::ptr::NonNull::new(layer_ptr).unwrap(),
+        ),
+    );
+    let raw_display_handle = wgpu::raw_window_handle::RawDisplayHandle::UiKit(
+        wgpu::raw_window_handle::UiKitDisplayHandle::new(),
+    );
+    unsafe {
+        instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
+            raw_window_handle,
+            raw_display_handle,
+        })
+    }.expect("surface")
+}
+
+#[cfg(not(target_os = "ios"))]
+fn create_surface(_instance: &wgpu::Instance, _layer_ptr: *mut c_void) -> wgpu::Surface<'static> {
+    panic!("iOS only")
+}
+
 #[no_mangle]
 pub extern "C" fn rust_ios_start(layer_ptr: *mut c_void, width: f32, height: f32, scale: f32) {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
         backends: wgpu::Backends::METAL,
         ..Default::default()
     });
-    let surface = unsafe { instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::CoreAnimationLayer(layer_ptr)) }.expect("surface");
+    let surface = create_surface(&instance, layer_ptr);
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: Some(&surface),
         force_fallback_adapter: false,
     })).expect("adapter");
+
     let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
         label: Some("DiscordRustDevice"),
         required_features: wgpu::Features::empty(),
         required_limits: wgpu::Limits::downlevel_defaults(),
         memory_hints: wgpu::MemoryHints::Performance,
-    })).expect("device");
+    }, None)).expect("device");
+
     let caps = surface.get_capabilities(&adapter);
     let format = caps.formats.iter().copied().find(|f| !f.is_srgb()).unwrap_or(caps.formats[0]);
     let config = wgpu::SurfaceConfiguration {
@@ -997,7 +1026,6 @@ pub extern "C" fn rust_ios_frame() {
             101 | 102 | 103 => {
                 eng.app.token = text;
                 if req_id == 102 {
-                    // Bấm dán token thì tự kết nối luôn nếu không rỗng
                     if !eng.app.token.is_empty() && eng.app.screen == Screen::Login && eng.app.use_token_fallback {
                         eng.app.start_session();
                     }
@@ -1030,17 +1058,17 @@ pub extern "C" fn rust_ios_frame() {
         }
     }
 
-    let screen_clone = eng.app.screen.clone();
-    let ctx_clone = eng.ctx.clone();
-    let full_output = ctx_clone.run(raw, |ctx| {
-        match screen_clone {
-            Screen::Login => eng.app.render_login(ctx),
-            Screen::Mfa { ticket, instance_id } => eng.app.render_mfa(ctx, ticket, instance_id),
-            Screen::Main => eng.app.render_main(ctx),
+    let screen = eng.app.screen;
+    let WgpuEngine { ctx, app, .. } = eng;
+    let full_output = ctx.run(raw, |c| {
+        match screen {
+            Screen::Login => app.render_login(c),
+            Screen::Mfa => app.render_mfa(c),
+            Screen::Main => app.render_main(c),
         }
     });
 
-    let paint_jobs = eng.ctx.tessellate(full_output.shapes, full_output.pixels_per_point);
+    let paint_jobs = ctx.tessellate(full_output.shapes, full_output.pixels_per_point);
     let screen_desc = egui_wgpu::ScreenDescriptor {
         size_in_pixels: [eng.config.width, eng.config.height],
         pixels_per_point: full_output.pixels_per_point,
@@ -1072,10 +1100,5 @@ pub extern "C" fn rust_ios_frame() {
     for id in &full_output.textures_delta.free {
         eng.renderer.free_texture(id);
     }
-    eng.ctx.request_repaint();
+    ctx.request_repaint();
 }
-
-
-
-
-
