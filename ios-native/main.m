@@ -90,7 +90,7 @@ void ios_free_cstr(char *p) {
         CAMetalLayer *layer = (CAMetalLayer *)self.layer;
         layer.contentsScale = self.contentScaleFactor;
         layer.drawableSize = CGSizeMake(self.bounds.size.width * self.contentScaleFactor, self.bounds.size.height * self.contentScaleFactor);
-        rust_ios_start((__bridge void *)layer, self.bounds.size.width, self.bounds.size.height, self.contentScaleFactor);
+        rust_ios_start((__bridge void *)self, self.bounds.size.width, self.bounds.size.height, self.contentScaleFactor);
         self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
         [self.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     }
@@ -140,4 +140,5 @@ int main(int argc, char * argv[]) {
         return UIApplicationMain(argc, argv, nil, NSStringFromClass([AppDelegate class]));
     }
 }
+
 
