@@ -826,7 +826,7 @@ fn gateway_thread(token: String, is_bot: bool, tx: Sender<NetMsg>, gen: u64) {
                                 loop {
                                     interval.tick().await;
                                     let s = *seq_hb.lock().unwrap();
-                                    if out_hb.send(json!({"op":1,"d":s}).to_string()).await.is_err() { break; }
+                                    if out_hb.send(json!({"op":1,"d":s}).to_string()).is_err() { break; }
                                 }
                             });
                         }
@@ -1074,6 +1074,7 @@ pub extern "C" fn rust_ios_frame() {
     }
     eng.ctx.request_repaint();
 }
+
 
 
 
